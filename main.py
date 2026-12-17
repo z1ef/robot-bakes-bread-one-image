@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """One Image: A Friendly Robot Trying to Bake Bread.
 
-Writes the entry picture to /output/entry.png. The picture (1024x1024 JPEG,
-276,681 bytes) ships in this repository as entry_image.jpg; this program
-copies its bytes verbatim, so every run produces a byte-identical artifact.
+Writes the entry picture to entry.png in the output directory (the
+MAKEFUN_OUTPUT_DIR environment variable when set, otherwise /output).
+The picture (1024x1024 JPEG, 276,681 bytes) ships in this repository as
+entry_image.jpg; this program copies its bytes verbatim, so every run
+produces a byte-identical artifact.
 """
 import os
 import sys
@@ -28,7 +30,9 @@ def main():
     # a complete image, so refuse to emit a truncated one).
     if len(data) < 4 or data[0:2] != b"\xff\xd8" or data[-2:] != b"\xff\xd9":
         raise ValueError("entry_image.jpg is not a whole JPEG")
-    out_path = "/output/entry.png"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, "entry.png")
     with open(out_path, "wb") as f:
         f.write(data)
         f.flush()
